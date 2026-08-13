@@ -1,0 +1,283 @@
+-- ==================================================
+-- ZP ZAA PROJECT PRO V1 (MOBILE FIX)
+-- ==================================================
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local ASSET_ID = "rbxassetid://103295650656515"
+
+if CoreGui:FindFirstChild("ZpZaaSwapperUI") then CoreGui.ZpZaaSwapperUI:Destroy() end
+
+local screenGui = Instance.new("ScreenGui", CoreGui)
+screenGui.Name = "ZpZaaSwapperUI"
+screenGui.IgnoreGuiInset = true 
+
+-- ==========================================
+-- [1] LOADING SCREEN
+-- ==========================================
+local loadFrame = Instance.new("Frame", screenGui)
+loadFrame.Size = UDim2.new(1, 0, 1, 0)
+loadFrame.BackgroundColor3 = Color3.fromRGB(5, 5, 5)
+loadFrame.ZIndex = 1000
+
+local matrixText = Instance.new("TextLabel", loadFrame)
+matrixText.Size = UDim2.new(1, 0, 1, 0)
+matrixText.BackgroundTransparency = 1
+matrixText.TextColor3 = Color3.fromRGB(0, 200, 50)
+matrixText.Font = Enum.Font.Code
+matrixText.TextSize = 16; matrixText.TextWrapped = true
+matrixText.TextYAlignment = Enum.TextYAlignment.Top; matrixText.ZIndex = 1001
+
+local loadTitle = Instance.new("TextLabel", loadFrame)
+loadTitle.Size = UDim2.new(1, 0, 0, 50); loadTitle.Position = UDim2.new(0, 0, 0.5, -60)
+loadTitle.BackgroundTransparency = 1; loadTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+loadTitle.Text = "SYSTEM INITIALIZING ZP ZAA..."
+loadTitle.Font = Enum.Font.GothamBlack; loadTitle.TextSize = 20; loadTitle.ZIndex = 1002
+
+local loadPercent = Instance.new("TextLabel", loadFrame)
+loadPercent.Size = UDim2.new(1, 0, 0, 100); loadPercent.Position = UDim2.new(0, 0, 0.5, -20)
+loadPercent.BackgroundTransparency = 1; loadPercent.TextColor3 = Color3.fromRGB(255, 215, 0)
+loadPercent.Text = "0%"
+loadPercent.Font = Enum.Font.GothamBlack; loadPercent.TextSize = 70; loadPercent.ZIndex = 1002
+
+task.spawn(function()
+    for i = 1, 100 do
+        loadPercent.Text = i .. "%"
+        if i % 5 == 0 then
+            local str = ""
+            for j = 1, 800 do str = str .. tostring(math.random(0,1)) .. " " end
+            matrixText.Text = str
+        end
+        task.wait(0.02)
+    end
+    task.wait(0.2)
+    TweenService:Create(loadFrame, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
+    TweenService:Create(loadPercent, TweenInfo.new(0.5), {TextTransparency = 1}):Play()
+    TweenService:Create(loadTitle, TweenInfo.new(0.5), {TextTransparency = 1}):Play()
+    TweenService:Create(matrixText, TweenInfo.new(0.5), {TextTransparency = 1}):Play()
+    task.wait(0.5); loadFrame:Destroy()
+end)
+
+-- ==========================================
+-- [2] TOPBAR TOGGLE BUTTON
+-- ==========================================
+local toggleBtn = Instance.new("ImageButton", screenGui)
+toggleBtn.Size = UDim2.new(0, 50, 0, 50); toggleBtn.Position = UDim2.new(0, 15, 0.5, -25)
+toggleBtn.Image = ASSET_ID; toggleBtn.BackgroundColor3 = Color3.fromRGB(0,0,0)
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(1,0)
+Instance.new("UIStroke", toggleBtn).Color = Color3.fromRGB(255, 215, 0); toggleBtn.UIStroke.Thickness = 2
+
+-- ==========================================
+-- [3] MAIN FRAME
+-- ==========================================
+local mainFrame = Instance.new("Frame", screenGui)
+mainFrame.Size = UDim2.new(0, 360, 0, 500)
+mainFrame.Position = UDim2.new(0.5, -180, 0.5, -250)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 15)
+Instance.new("UIStroke", mainFrame).Color = Color3.fromRGB(255, 215, 0)
+
+local bg = Instance.new("ImageLabel", mainFrame)
+bg.Size = UDim2.new(1, 0, 1, 0); bg.Image = ASSET_ID
+bg.ScaleType = Enum.ScaleType.Crop; bg.ImageTransparency = 0.5
+bg.BackgroundTransparency = 1
+Instance.new("UICorner", bg).CornerRadius = UDim.new(0, 15)
+
+-- ==========================================
+-- [4] KONTEN & AUTO LAYOUT
+-- ==========================================
+local scroll = Instance.new("ScrollingFrame", mainFrame)
+scroll.Size = UDim2.new(1, 0, 1, 0)
+scroll.BackgroundTransparency = 1; scroll.ScrollBarThickness = 4
+scroll.ScrollBarImageColor3 = Color3.fromRGB(255, 215, 0)
+
+-- UI List Layout agar rapi di HP
+local listLayout = Instance.new("UIListLayout", scroll)
+listLayout.Padding = UDim.new(0, 10)
+listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local padding = Instance.new("UIPadding", scroll)
+padding.PaddingTop = UDim.new(0, 15); padding.PaddingBottom = UDim.new(0, 15)
+padding.PaddingLeft = UDim.new(0, 10); padding.PaddingRight = UDim.new(0, 10)
+
+-- Helper Functions (tanpa posisi Y manual)
+local function createInput(name, placeholder)
+    local box = Instance.new("TextBox", scroll); box.Name = name
+    box.Size = UDim2.new(1, 0, 0, 40)
+    box.BackgroundColor3 = Color3.fromRGB(20, 20, 20); box.BackgroundTransparency = 0.2
+    box.TextColor3 = Color3.fromRGB(255, 255, 255); box.Font = Enum.Font.GothamSemibold
+    box.PlaceholderText = placeholder; box.Text = ""
+    Instance.new("UICorner", box).CornerRadius = UDim.new(0, 8)
+    Instance.new("UIStroke", box).Color = Color3.fromRGB(100, 100, 100)
+    return box
+end
+
+local function createBtn(text, color)
+    local btn = Instance.new("TextButton", scroll)
+    btn.Size = UDim2.new(1, 0, 0, 45)
+    btn.Text = text; btn.BackgroundColor3 = color; btn.BackgroundTransparency = 0.1
+    btn.TextColor3 = Color3.new(0, 0, 0); btn.Font = Enum.Font.GothamBlack; btn.TextSize = 14
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+    return btn
+end
+
+local function createWarning(text)
+    local lbl = Instance.new("TextLabel", scroll)
+    lbl.Size = UDim2.new(1, 0, 0, 60)
+    lbl.BackgroundTransparency = 1
+    lbl.TextColor3 = Color3.fromRGB(255, 255, 255) -- Warna Teks Putih
+    lbl.Text = text
+    lbl.TextSize = 13 -- Ukuran Teks Lebih Besar
+    lbl.TextWrapped = true; lbl.Font = Enum.Font.GothamBold
+    lbl.TextYAlignment = Enum.TextYAlignment.Center
+    return lbl
+end
+
+-- ==========================================
+-- MEMBANGUN ELEMEN UI
+-- ==========================================
+-- 1. SWAP FEATURE
+local fInput = createInput("Folder", "Nama Folder Lama...")
+local pInput = createInput("Part", "Nama Part Baru...")
+local swapBtn = createBtn("SWAP OBSTACLE", Color3.fromRGB(255, 215, 0))
+createWarning("WARNING: FITUR SWAPP OBSTACLE INI UNTUK MENGGANTI SEMUA MODEL RINTANGAN YANG SUDAH JADI DENGAN MODEL BARU SECARA OTOMATIS")
+
+local separator = Instance.new("Frame", scroll)
+separator.Size = UDim2.new(1, 0, 0, 2); separator.BackgroundColor3 = Color3.fromRGB(255, 215, 0); separator.BorderSizePixel = 0
+
+-- 2. IMPORT FEATURE & FILE LIST
+local scanBtn = createBtn("SCAN FILE RBXM DI FOLDER", Color3.fromRGB(100, 150, 255))
+
+local fileListScroll = Instance.new("ScrollingFrame", scroll)
+fileListScroll.Size = UDim2.new(1, 0, 0, 120)
+fileListScroll.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+fileListScroll.BackgroundTransparency = 0.5
+fileListScroll.ScrollBarThickness = 4
+Instance.new("UICorner", fileListScroll).CornerRadius = UDim.new(0, 8)
+
+local fileListLayout = Instance.new("UIListLayout", fileListScroll)
+fileListLayout.Padding = UDim.new(0, 5)
+fileListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local fileListPadding = Instance.new("UIPadding", fileListScroll)
+fileListPadding.PaddingTop = UDim.new(0, 5); fileListPadding.PaddingBottom = UDim.new(0, 5)
+fileListPadding.PaddingLeft = UDim.new(0, 5); fileListPadding.PaddingRight = UDim.new(0, 5)
+
+createWarning("WARNING: FITUR IMPORT FILE RBXM INI HANYA UNTUK DI GUNAKAN SEPERTI MODEL PULAU DAN RINTANGAN DAN JUGA UNTUK KEGUNAAN PROJECT MAP MOUNT/OBSTACLE")
+
+-- 3. CONSOLE LOGS
+local logFrame = Instance.new("ScrollingFrame", scroll)
+logFrame.Size = UDim2.new(1, 0, 0, 100)
+logFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10); logFrame.BackgroundTransparency = 0.3
+Instance.new("UICorner", logFrame)
+local logText = Instance.new("TextLabel", logFrame)
+logText.Size = UDim2.new(1, -10, 1, 0); logText.Position = UDim2.new(0, 5, 0, 5)
+logText.BackgroundTransparency = 1; logText.TextColor3 = Color3.fromRGB(0, 255, 100)
+logText.Text = "> System Ready\n"; logText.TextSize = 12; logText.TextXAlignment = Enum.TextXAlignment.Left
+logText.Font = Enum.Font.Code; logText.TextYAlignment = Enum.TextYAlignment.Top
+
+-- Auto-resize Canvas
+listLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    scroll.CanvasSize = UDim2.new(0, 0, 0, listLayout.AbsoluteContentSize.Y + 30)
+end)
+fileListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    fileListScroll.CanvasSize = UDim2.new(0, 0, 0, fileListLayout.AbsoluteContentSize.Y + 10)
+end)
+
+-- ==========================================
+-- [5] LOGIC SCRIPT
+-- ==========================================
+local function addLog(msg) 
+    logText.Text = logText.Text .. "> " .. msg .. "\n" 
+end
+
+toggleBtn.MouseButton1Click:Connect(function() mainFrame.Visible = not mainFrame.Visible end)
+
+-- Fungsi Swap
+swapBtn.MouseButton1Click:Connect(function()
+    local f = Workspace:FindFirstChild(fInput.Text)
+    local p = Workspace:FindFirstChild(pInput.Text)
+    if f and p then
+        local count = 0
+        for _, v in pairs(f:GetChildren()) do
+            if v:IsA("BasePart") or v:IsA("Model") then
+                local clone = p:Clone(); clone.CFrame = v.CFrame or v:GetPivot(); clone.Parent = f
+                v:Destroy(); count = count + 1
+            end
+        end
+        addLog("Sukses: " .. count .. " items diganti.")
+    else
+        addLog("Error: Folder atau Part tidak ditemukan!")
+    end
+end)
+
+-- Fungsi Scan & Bikin List File
+scanBtn.MouseButton1Click:Connect(function()
+    addLog("Mencari file .rbxm...")
+    -- Hapus list lama
+    for _, child in pairs(fileListScroll:GetChildren()) do
+        if child:IsA("TextButton") then child:Destroy() end
+    end
+    
+    local success, files = pcall(function() return listfiles("") end)
+    
+    if success and files then
+        local count = 0
+        for _, file in ipairs(files) do
+            if string.match(file, "%.rbxm$") then
+                count = count + 1
+                -- Ambil nama file saja tanpa folder path
+                local fileName = file:match("([^/\\]+)$") or file
+                
+                local btn = Instance.new("TextButton", fileListScroll)
+                btn.Size = UDim2.new(1, 0, 0, 30)
+                btn.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+                btn.TextColor3 = Color3.fromRGB(0, 0, 0)
+                btn.Font = Enum.Font.GothamBold
+                btn.TextSize = 12
+                btn.Text = "Import: " .. fileName
+                Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+                
+                btn.MouseButton1Click:Connect(function()
+                    addLog("Loading " .. fileName .. "...")
+                    local impSuccess, err = pcall(function()
+                        local asset = getcustomasset(file)
+                        local objects = game:GetObjects(asset)
+                        for _, obj in pairs(objects) do
+                            obj.Parent = Workspace
+                        end
+                    end)
+                    if impSuccess then
+                        addLog("SUKSES IMPORT: " .. fileName)
+                    else
+                        addLog("GAGAL: " .. tostring(err))
+                    end
+                end)
+            end
+        end
+        addLog("Ditemukan " .. count .. " file .rbxm")
+    else
+        addLog("Gagal baca folder (Executor tidak support listfiles)")
+    end
+end)
+
+-- LOGIC DRAG MENU
+local dragging, dragStart, startPos
+mainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true; dragStart = input.Position; startPos = mainFrame.Position
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = false end 
+end)
